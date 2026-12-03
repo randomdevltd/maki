@@ -2,7 +2,7 @@
 //! parker tool registers a move hook and waits, standing in for a long
 //! command.
 
-mod common;
+use crate::common;
 
 use maki_lua::test_support::wait_next;
 use std::collections::HashMap;

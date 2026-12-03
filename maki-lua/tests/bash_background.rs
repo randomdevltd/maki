@@ -2,7 +2,7 @@
 //! The bundled bash plugin moved to the background through the runtime's hook
 //! path: the receipt, the output log, the bounded tail and the timeout option.
 
-mod common;
+use crate::common;
 
 use std::collections::HashMap;
 use std::fs;

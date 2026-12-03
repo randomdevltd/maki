@@ -1,4 +1,4 @@
-mod common;
+use crate::common;
 
 use maki_lua::test_support::wait_next;
 use std::borrow::Cow;
@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel, sync_channel};
 use std::time::{Duration, Instant};
 
-use common::{end_session, poll_until};
+use common::{barrier, end_session, poll_until};
 use maki_agent::live_session::BACKGROUND_PLAN_WRITE_DENIED;
 use maki_agent::prompt::PromptId;
 use maki_agent::template::Vars;
@@ -2444,14 +2444,6 @@ fn warm_host(is_error: bool, live_click: bool) -> (Arc<ToolRegistry>, PluginHost
     );
     host.load_source("warm_probe_plugin", &src).unwrap();
     (reg, host)
-}
-
-/// `load_source` waits for the request channel and the inflight gate, so
-/// once it returns every click sent before it has fully run, async jobs
-/// included. No sleeps needed. It also clears the warm map, so click
-/// before the barrier, never after.
-fn barrier(host: &PluginHost) {
-    host.load_source("barrier", "").unwrap();
 }
 
 fn warm_restore_item(id: &str, clicks: Vec<usize>) -> maki_lua::RestoreItem {

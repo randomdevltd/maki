@@ -1,7 +1,7 @@
 //! Tests the batch plugin's policy end-to-end: real plugin source, real
 //! `maki.async.gather`, with tool dispatch replaced by a scriptable Lua stub.
 
-mod common;
+use crate::common;
 
 use maki_lua::test_support::wait_next;
 use std::iter;
@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::sync::mpsc::unbounded_channel;
 
-use common::{Chat, call_ctx, exec, next_task_done, poll_until, request_move};
+use common::{Chat, barrier, call_ctx, exec, next_task_done, poll_until, request_move};
 use maki_agent::cancel::{CancelToken, CancelTrigger};
 use maki_agent::tools::test_support::{stub_ctx, stub_ctx_with};
 use maki_agent::tools::{ToolContext, ToolExecResult, ToolRegistry};
@@ -693,12 +693,6 @@ fn restore_snapshot_lines_opts(
             .last()
             .expect("no snapshot emitted"),
     )
-}
-
-/// The empty LoadSource drains the async gate, so spawned follow-ups
-/// (highlight rewrites etc.) finish before we read snapshots.
-fn barrier(host: &PluginHost) {
-    host.load_source("barrier", "").unwrap();
 }
 
 fn drain_snapshots(rx: &mut UnboundedReceiver<Envelope>, tool_use_id: &str) -> Vec<BufferSnapshot> {

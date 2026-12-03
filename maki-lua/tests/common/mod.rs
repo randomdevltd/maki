@@ -1,7 +1,7 @@
 //! Fixtures shared by the integration tests: a live chat, model calls through
 //! dispatch, the task tabs a moved call reports to, and a parked provider.
 
-#![allow(dead_code, reason = "each test binary uses a different part")]
+#![allow(dead_code, reason = "some helpers serve only the unix-only modules")]
 
 use std::fs;
 use std::path::PathBuf;
@@ -303,4 +303,20 @@ impl Parked {
     pub fn wait_started(&self) {
         self.started.recv_timeout(WAIT).expect("subagent turn");
     }
+}
+
+/// The empty LoadSource drains the async gate, so spawned follow-ups (highlight
+/// rewrites, a click's warm-map clear) finish before a test reads snapshots.
+/// Click before the barrier, never after.
+pub fn barrier(host: &PluginHost) {
+    host.load_source("barrier", "").unwrap();
+}
+
+/// The name a test in {module} (its `module_path!()`) answers to in this
+/// binary, for a test that runs one of its own in a child process.
+pub fn test_path(module: &str, test: &str) -> String {
+    let (_, path) = module
+        .split_once("::")
+        .expect("a test module sits below the crate");
+    format!("{path}::{test}")
 }

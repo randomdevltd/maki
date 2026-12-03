@@ -6,6 +6,7 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+autotests = false
 
 [dependencies]
 arc-swap = { workspace = true }
@@ -95,6 +96,11 @@ maki-agent = { workspace = true }
 tempfile = { workspace = true }
 test-case = { workspace = true }
 tokio = { workspace = true, features = ["test-util"] }
+
+# One binary for every integration test: see tests/it.rs.
+[[test]]
+name = "it"
+path = "tests/it.rs"
 
 [[bench]]
 name = "luau_perf"
