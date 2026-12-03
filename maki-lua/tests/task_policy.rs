@@ -2,7 +2,7 @@
 //! source, real `maki.json` / `maki.async`, with model I/O replaced by
 //! scriptable Lua stubs.
 
-mod common;
+use crate::common;
 
 use std::iter;
 use std::sync::mpsc::{Receiver, sync_channel};

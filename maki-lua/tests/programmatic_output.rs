@@ -1,4 +1,6 @@
 #[cfg(unix)]
+use crate::common;
+#[cfg(unix)]
 use std::env;
 use std::fs;
 use std::io::{Read, Write};
@@ -782,7 +784,10 @@ esac
     let output = Command::new(env::current_exe().unwrap())
         .args([
             "--exact",
-            "programmatic_bash_skips_automatic_rtk_rewriting",
+            &common::test_path(
+                module_path!(),
+                "programmatic_bash_skips_automatic_rtk_rewriting",
+            ),
             "--nocapture",
         ])
         .env(RTK_FIXTURE_DIR, dir.path())
